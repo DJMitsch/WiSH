@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<!-- WiSH V4.51.37 Gaesteseite: Mehrfachwuensche werden still mitgezaehlt (Anzahl nur im DJ-Programm) -->
+<html lang="de">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#070b12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{
+      background:#070b12;
+      color-scheme:dark;
+      -webkit-text-size-adjust:100%;
+      text-size-adjust:100%;
+    }
+    body{
+      margin:0;
+      min-height:100dvh;
+      background:
+        radial-gradient(circle at 18% 0%,rgba(87,215,255,.10),transparent 30%),
+        radial-gradient(circle at 86% 4%,rgba(143,107,255,.10),transparent 28%),
+        #070b12;
+      color:#f5f7fb;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      font-size:18px;
+      line-height:1.42;
+      overflow-x:hidden;
+      -webkit-text-size-adjust:100%;
+      text-size-adjust:100%;
+    }
+    button,input{
+      font-family:inherit;
+      -webkit-text-size-adjust:100%;
+      text-size-adjust:100%;
+    }
+    button{touch-action:manipulation}
+    .app{
+      width:100%;
+      max-width:760px;
+      margin:0 auto;
+      padding:calc(15px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .brand{
+      font-size:14px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#57d7ff;
+      text-transform:uppercase;
+    }
+    .sessionDot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#57d7ff;
+      box-shadow:0 0 0 4px rgba(87,215,255,.12);
+    }
+    h1{
+      margin:0 0 16px;
+      font-size:32px;
+      line-height:1.08;
+      font-weight:900;
+      letter-spacing:-.025em;
+      color:#f5f7fb;
+    }
+
+    .app,.searchBox,#status{
+      background-clip:padding-box;
+    }
+    .app{background:transparent!important;}
+    .searchBox{position:relative!important;}
+    .searchBox{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      width:92%;
+      max-width:680px;
+      min-height:54px;
+      margin:0 auto;
+      background:linear-gradient(180deg,#fff4f6,#ffe9ee);
+      border:1px solid rgba(255,95,122,.38);
+      border-radius:15px;
+      padding:0 13px;
+      box-shadow:0 8px 28px rgba(0,0,0,.24),0 0 0 1px rgba(255,32,69,.04) inset;
+    }
+    .searchIcon{
+      font-size:25px;
+      line-height:1;
+      color:#0b111c;
+      flex:0 0 auto;
+    }
+    #song{
+      width:100%;
+      min-width:0;
+      border:0;
+      outline:0;
+      background:transparent;
+      color:#0b111c;
+      font-size:20px;
+      line-height:1.25;
+      font-weight:700;
+      padding:14px 0;
+      border-radius:0;
+      -webkit-appearance:none;
+      appearance:none;
+    }
+    #song::placeholder{color:#75666b;opacity:1}
+    #song:focus{font-size:20px}
+    .clearBtn{
+      display:none;
+      width:36px;
+      height:36px;
+      border:0;
+      border-radius:50%;
+      background:#d9dde5;
+      color:#111823;
+      font-size:21px;
+      font-weight:900;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 36px;
+    }
+    #status{min-height:0;margin-top:10px;font-size:17px;line-height:1.4}
+    .success{color:#65f0a7}.error{color:#ff6b82}
+
+    .section{margin-top:24px}
+    .sectionHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:8px;
+    }
+    .sectionHeader h2{
+      margin:0;
+      font-size:22px;
+      line-height:1.2;
+      font-weight:900;
+      letter-spacing:-.015em;
+      color:#f5f7fb;
+    }
+    .count{
+      min-width:32px;
+      height:32px;
+      padding:0 9px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background:rgba(143,107,255,.15);
+      border:1px solid rgba(143,107,255,.28);
+      color:#d3c9ff;
+      font-size:14px;
+      font-weight:900;
+    }
+
+    #searchResults[hidden]{display:none!important}
+    .resultList,.wishList{display:flex;flex-direction:column}
+    .trackRow{
+      display:grid;
+      grid-template-columns:64px minmax(0,1fr) 92px;
+      align-items:center;
+      gap:11px;
+      min-height:78px;
+      padding:9px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .cover{
+      width:64px;
+      height:42px;
+      border-radius:7px;
+      object-fit:cover;
+      background:#121926;
+      display:block;
+    }
+    .trackText{min-width:0;text-align:left}
+    .trackTitle{
+      color:#f5f7fb;
+      font-size:20px;
+      line-height:1.25;
+      font-weight:800;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      margin:0 0 5px;
+    }
+    .trackMeta{
+      color:#aeb8c8;
+      font-size:16px;
+      line-height:1.25;
+      white-space:normal;
+      overflow-wrap:anywhere;
+    }
+    .addBtn{
+      width:92px;
+      min-width:92px;
+      min-height:46px;
+      padding:0 10px;
+      border:0;
+      border-radius:12px;
+      background:linear-gradient(90deg,#ff2045,#ff5f7a);
+      color:#fff;
+      font-size:16px;
+      line-height:1.1;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .addBtn:active{transform:scale(.98)}
+    .addBtn[disabled]{opacity:.55}
+
+    .wishRow{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:12px;
+      align-items:center;
+      padding:12px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .wishTitle{
+      font-size:19px;
+      font-weight:800;
+      line-height:1.32;
+      overflow-wrap:anywhere;
+      color:#f5f7fb;
+    }
+    .wishMeta{
+      font-size:15px;
+      color:#8f9bad;
+      margin-top:4px;
+    }
+    .duration{
+      color:#8de6ff;
+      font-size:15px;
+      font-weight:800;
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+    }
+    .empty{
+      padding:20px 0;
+      color:#8793a5;
+      font-size:17px;
+      text-align:left;
+    }
+    .loading{
+      padding:18px 0;
+      color:#b8c0cf;
+      font-size:17px;
+      text-align:left;
+    }
+
+    .qrSection{
+      margin-top:32px;
+      padding-top:20px;
+      border-top:1px solid rgba(255,255,255,.08);
+      text-align:center;
+    }
+    .qrTitle{font-size:19px;font-weight:900;margin-bottom:6px;color:#f5f7fb}
+    .qrText{color:#9aa5b6;font-size:15px;margin-bottom:14px}
+    .qrWrap{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:9px;
+      background:#fff;
+      border-radius:12px;
+      box-shadow:0 0 28px rgba(87,215,255,.14);
+    }
+    #qrcode img,#qrcode canvas{display:block;width:160px!important;height:160px!important}
+
+    /* Bewusst keine unterschiedlichen Smartphone-Schriftgrößen. */
+    @media (min-width:761px){
+      .app{padding-left:22px;padding-right:22px}
+      .trackRow{grid-template-columns:72px minmax(0,1fr) 100px}
+      .cover{width:72px;height:46px}
+      .addBtn{width:100px;min-width:100px}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">WiSH Party</div>
+      <div class="sessionDot" title="Party aktiv"></div>
+    </div>
+
+    <h1>Was möchtest du hören?</h1>
+
+    <div class="searchBox" role="search" aria-label="Musiksuche">
+      <div class="searchIcon" aria-hidden="true">⌕</div>
+      <input id="song" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Song oder Interpret suchen">
+      <button id="clearBtn" class="clearBtn" type="button" aria-label="Suche löschen">×</button>
+    </div>
+    <div id="status"></div>
+
+    <section id="searchResults" class="section" hidden>
+      <div class="sectionHeader">
+        <h2>Suchergebnisse</h2>
+        <span id="resultCount" class="count">0</span>
+      </div>
+      <div id="results" class="resultList"></div>
+    </section>
+
+    <section class="section">
+      <div class="sectionHeader">
+        <h2>Bereits gewünscht</h2>
+        <span id="wishCount" class="count">0</span>
+      </div>
+      <div id="wishes" class="wishList"><div class="empty">Wünsche werden geladen …</div></div>
+    </section>
+
+    <section class="qrSection">
+      <div class="qrTitle">Noch jemand möchte einen Song?</div>
+      <div class="qrText">QR-Code scannen und direkt einen Musikwunsch senden.</div>
+      <div class="qrWrap"><div id="qrcode"></div></div>
+    </section>
+  </main>
+
+  <script>
+    var WEB_APP_URL="<?!= webAppUrl ?>";
+    var SESSION_ID="<?!= sessionId ?>";
+    var CLIENT_ID=getClientId();
+    var REFRESH_MS=1500;
+    var refreshBusy=false;
+    var refreshAgain=false;
+    var refreshTimer=null;
+    var lastSignature=null;
+
+    document.addEventListener("DOMContentLoaded",function(){
+      var input=document.getElementById("song");
+      var clear=document.getElementById("clearBtn");
+      input.addEventListener("input",function(){
+        clear.style.display=input.value?"inline-flex":"none";
+      });
+      input.addEventListener("keydown",function(e){
+        if(e.key==="Enter"){
+          e.preventDefault();
+          searchSong();
+        }
+      });
+      clear.addEventListener("click",function(){
+        input.value="";
+        clear.style.display="none";
+        input.focus();
+      });
+      createQRCode();
+      liveRefresh(true);
+    });
+
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)liveRefresh(true)});
+    window.addEventListener("focus",function(){liveRefresh(true)});
+    window.addEventListener("pageshow",function(){liveRefresh(true)});
+    window.addEventListener("online",function(){liveRefresh(true)});
+
+    function getClientId(){
+      var id=localStorage.getItem("music_request_client_id");
+      if(!id){
+        id="c_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+        localStorage.setItem("music_request_client_id",id);
+      }
+      return id;
+    }
+
+    function createQRCode(){
+      var box=document.getElementById("qrcode");
+      if(!box)return;
+      try{
+        if(typeof QRCode==="undefined"||!WEB_APP_URL)throw new Error("QR-Code konnte nicht geladen werden.");
+        box.innerHTML="";
+        var url=WEB_APP_URL+(WEB_APP_URL.indexOf("?")>=0?"&":"?")+"session="+encodeURIComponent(SESSION_ID||"");
+        new QRCode(box,{text:url,width:170,height:170,correctLevel:QRCode.CorrectLevel.H});
+      }catch(e){
+        box.innerHTML="<div style='color:#111;padding:16px'>QR-Code Fehler</div>";
+      }
+    }
+
+    function makeSignature(items){
+      return JSON.stringify((items||[]).map(function(x){
+        return [String(x.videoId||""),String(x.title||""),String(x.duration||""),String(x.timestamp||"")];
+      }));
+    }
+
+    function scheduleRefresh(){
+      clearTimeout(refreshTimer);
+      refreshTimer=setTimeout(function(){
+        if(document.hidden){scheduleRefresh();return;}
+        liveRefresh(false);
+      },REFRESH_MS);
+    }
+
+    function liveRefresh(force){
+      clearTimeout(refreshTimer);
+      if(refreshBusy){refreshAgain=true;return;}
+      refreshBusy=true;
+      google.script.run
+        .withSuccessHandler(function(items){
+          refreshBusy=false;
+          items=Array.isArray(items)?items:[];
+          var sig=makeSignature(items);
+          if(force||sig!==lastSignature){lastSignature=sig;renderRequests(items);}
+          if(refreshAgain){refreshAgain=false;liveRefresh(false);return;}
+          scheduleRefresh();
+        })
+        .withFailureHandler(function(){
+          refreshBusy=false;
+          if(refreshAgain){refreshAgain=false;liveRefresh(false);return;}
+          scheduleRefresh();
+        })
+        .getRequestsFast(SESSION_ID);
+    }
+
+    function searchSong(){
+      var input=document.getElementById("song");
+      var q=input.value.trim();
+      var section=document.getElementById("searchResults");
+      var results=document.getElementById("results");
+      var count=document.getElementById("resultCount");
+      var status=document.getElementById("status");
+
+      if(!q){
+        status.innerHTML="<span class='error'>Bitte einen Song oder Interpreten eingeben.</span>";
+        input.focus();
+        return;
+      }
+
+      status.innerHTML="";
+      section.hidden=false;
+      count.textContent="…";
+      results.innerHTML="<div class='loading'>Suche nach <b>"+escapeHtml(q)+"</b> …</div>";
+      section.scrollIntoView({behavior:"smooth",block:"start"});
+
+      google.script.run
+        .withSuccessHandler(renderResults)
+        .withFailureHandler(function(e){
+          count.textContent="0";
+          results.innerHTML="<div class='loading error'>"+escapeHtml(e&&e.message?e.message:String(e))+"</div>";
+        })
+        .searchYouTube(q,SESSION_ID,20);
+    }
+
+    function renderResults(items){
+      var section=document.getElementById("searchResults");
+      var results=document.getElementById("results");
+      var count=document.getElementById("resultCount");
+      items=Array.isArray(items)?items:[];
+      section.hidden=false;
+      count.textContent=String(items.length);
+      results.innerHTML="";
+
+      if(!items.length){
+        results.innerHTML="<div class='empty'>Keine Treffer gefunden.</div>";
+        return;
+      }
+
+      items.forEach(function(item){
+        var row=document.createElement("div");
+        row.className="trackRow";
+
+        var img=document.createElement("img");
+        img.className="cover";
+        img.loading="lazy";
+        img.alt="";
+        img.src=item.thumbnail||"";
+
+        var text=document.createElement("div");
+        text.className="trackText";
+        var title=document.createElement("div");
+        title.className="trackTitle";
+        title.textContent=item.title||"Unbekannter Titel";
+        var meta=document.createElement("div");
+        meta.className="trackMeta";
+        var channel=item.channel||"YouTube";
+        var dur=item.duration||"–:–";
+        meta.textContent=channel+" · "+dur;
+        text.appendChild(title);
+        text.appendChild(meta);
+
+        var btn=document.createElement("button");
+        btn.type="button";
+        btn.className="addBtn";
+        btn.textContent="Wünschen";
+        btn.onclick=function(){addSong(item.videoId,btn)};
+
+        row.appendChild(img);
+        row.appendChild(text);
+        row.appendChild(btn);
+        results.appendChild(row);
+      });
+    }
+
+    function addSong(id,btn){
+      btn.disabled=true;
+      btn.textContent="…";
+      google.script.run
+        .withSuccessHandler(function(res){
+          // WiSH V4.51.37: Ein bereits gewuenschter Song wird im Hintergrund
+          // mitgezaehlt (nur im DJ-Programm sichtbar). Der Gast sieht dieselbe
+          // Bestaetigung wie bei einem neuen Wunsch - keine Anzahl, kein Hinweis.
+          document.getElementById("song").value="";
+          document.getElementById("clearBtn").style.display="none";
+          document.getElementById("status").innerHTML="<span class='success'>✓ Wunsch gespeichert: <b>"+escapeHtml(res&&res.title?res.title:"")+"</b></span>";
+          document.getElementById("searchResults").hidden=true;
+          liveRefresh(true);
+          window.scrollTo({top:0,behavior:"smooth"});
+        })
+        .withFailureHandler(function(e){
+          btn.disabled=false;
+          btn.textContent="Wünschen";
+          document.getElementById("status").innerHTML="<span class='error'>"+escapeHtml(e&&e.message?e.message:String(e))+"</span>";
+        })
+        .addSelectedSong(id,CLIENT_ID,SESSION_ID);
+    }
+
+    function renderRequests(items){
+      var box=document.getElementById("wishes");
+      var count=document.getElementById("wishCount");
+      box.innerHTML="";
+      items=Array.isArray(items)?items:[];
+      count.textContent=String(items.length);
+
+      if(!items.length){
+        box.innerHTML="<div class='empty'>Noch keine Songs gewünscht.</div>";
+        return;
+      }
+
+      items.forEach(function(item){
+        var row=document.createElement("div");
+        row.className="wishRow";
+        var left=document.createElement("div");
+        var title=document.createElement("div");
+        title.className="wishTitle";
+        title.textContent=item.title||"Unbekannter Titel";
+        var meta=document.createElement("div");
+        meta.className="wishMeta";
+        if(item.timestamp){
+          try{meta.textContent=new Date(item.timestamp).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";}catch(e){meta.textContent="";}
+        }
+        left.appendChild(title);
+        if(meta.textContent)left.appendChild(meta);
+        var dur=document.createElement("div");
+        dur.className="duration";
+        dur.textContent=item.duration||"–:–";
+        row.appendChild(left);
+        row.appendChild(dur);
+        box.appendChild(row);
+      });
+    }
+
+    function escapeHtml(t){
+      var d=document.createElement("div");
+      d.textContent=t||"";
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
